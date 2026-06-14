@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Walking Girl</title>
+<script src="https://unpkg.com/@rive-app/canvas@2.21.6/rive.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #fdf6ff;
+    font-family: 'Inter', sans-serif;
+    padding: 20px;
+  }
+
+  .container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    max-width: 340px;
+  }
+
+  canvas {
+    width: 100%;
+    aspect-ratio: 1;
+    display: block;
+  }
+
+  .slider-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #aaa;
+  }
+
+  .labels .state { color: #6C63FF; }
+
+  .track-wrap {
+    position: relative;
+    height: 36px;
+    display: flex;
+    align-items: center;
+  }
+
+  .track-bg {
+    position: absolute;
+    left: 0; right: 0;
+    height: 6px;
+    border-radius: 3px;
+    background: #E0E0E0;
+  }
+
+  .track-fill {
+    position: absolute;
+    left: 0;
+    height: 6px;
+    border-radius: 3px;
+    background: #6C63FF;
+    width: 0%;
+  }
+
+  .thumb {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: white;
+    border: 3px solid #6C63FF;
+    box-shadow: 0 2px 8px rgba(108,99,255,0.3);
+    transform: translateX(-50%);
+    left: 0%;
+    pointer-events: none;
+  }
+
+  input[type=range] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+    height: 100%;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <canvas id="rive-canvas" width="840" height="840"></canvas>
+
+  <div class="slider-wrap">
+    <div class="labels">
+      <span>Walk</span>
+      <span class="state" id="stateLabel">Walk</span>
+      <span>Run</span>
+    </div>
+
+    <div class="track-wrap">
+      <div class="track-bg"></div>
+      <div class="track-fill" id="fill"></div>
+      <div class="thumb" id="thumb"></div>
+      <input type="range" min="0" max="100" step="1" value="0" id="slider">
+    </div>
+  </div>
+</div>
+
+<script>
+  let blendInput = null
+
+  const r = new rive.Rive({
+    src: "https://raw.githubusercontent.com/dianadaneva88/rive-assets/main/walking%20girl.riv",
+    canvas: document.getElementById("rive-canvas"),
+    stateMachines: "State Machine 1",
+    autoplay: true,
+    onLoad: () => {
+      r.resizeDrawingSurfaceToCanvas()
+      tryGetInput()
+      setTimeout(tryGetInput, 500)
+      setTimeout(tryGetInput, 1500)
+    },
+  })
+
+  function tryGetInput() {
+    if (blendInput) return
+    const inputs = r.stateMachineInputs("State Machine 1")
+    if (inputs && inputs.length > 0) {
+      blendInput = inputs.find(i => i.name === "Blend") || inputs[0]
+    }
+  }
+
+  const slider = document.getElementById("slider")
+  const fill = document.getElementById("fill")
+  const thumb = document.getElementById("thumb")
+  const stateLabel = document.getElementById("stateLabel")
+
+  slider.addEventListener("input", () => {
+    const val = Number(slider.value)
+    fill.style.width = val + "%"
+    thumb.style.left = val + "%"
+    if (val < 25) stateLabel.textContent = "Walk"
+    else if (val < 60) stateLabel.textContent = "Walk → Run"
+    else stateLabel.textContent = "Run"
+    if (blendInput) blendInput.value = val
+    else { tryGetInput(); if (blendInput) blendInput.value = val }
+  })
+</script>
+
+</body>
+</html>
